@@ -1,0 +1,14 @@
+{
+  // Amplify Gen 3 resource names use lowercase. The product name is KyberSpar.
+  "name": "kyberspar",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  // No backend: this is a client-side practice simulation, not a bank or account system.
+  "env": {
+    "preview": {},
+    "production": {}
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "kyberspar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KyberSpar — safe point-play roulette practice for Code Dev.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test lib/roulette.test.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "16.5.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@aws-amplifygen3/adapter-nextjs": "1.1.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}

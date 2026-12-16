@@ -30,7 +30,8 @@ test('validates the stake, resolves two real spins, and resets the session', asy
   await expect(page.getByTestId('bankroll')).toHaveText(/^(1,100|900|2,300)$/);
 
   await page.getByRole('radio', { name: /^Red/ }).click();
-  await page.getByLabel('Stake in practice points').fill('40');
+  await page.getByRole('button', { name: 'Repeat Last Bet' }).click();
+  await expect(page.getByLabel('Stake in practice points')).toHaveValue('100');
   await page.getByTestId('spin-button').click();
   await expect(page.getByTestId('round-status')).toContainText(/Practice (win|loss) recorded/);
   await expect(page.getByTestId('history-table').locator('tbody tr')).toHaveCount(2);

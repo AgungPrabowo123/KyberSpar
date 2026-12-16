@@ -7,6 +7,7 @@ import {
   finishRound,
   initialGameState,
   payoutFor,
+  wheelTargetDegrees,
   readStake,
   startRound,
 } from './roulette.ts';
@@ -40,11 +41,12 @@ test('a winning spin deducts stake once and records the exact net and balance', 
   const started = startRound({ ...initialGameState(), selectedColor: 'red', stakeText: '100' });
   assert.equal(started.bankroll, 900);
   assert.equal(started.phase, 'spinning');
-  const finished = finishRound(started, 1, 'red');
+  const finished = finishRound(started, 1, 'red', '2026-01-01T00:00:00.000Z');
   assert.equal(finished.bankroll, 1_100);
   assert.equal(finished.history.length, 1);
   assert.deepEqual(finished.history[0], {
     id: 1,
+    timestamp: '2026-01-01T00:00:00.000Z',
     color: 'red',
     stake: 100,
     outcome: 'red',
@@ -98,4 +100,10 @@ test('practice outcome mapping is total and rejects invalid random inputs', () =
   for (const value of [-0.1, 1, 2, Number.NaN, Infinity]) {
     assert.throws(() => drawOutcome(value), RangeError);
   }
+});
+
+test('the rail has a deterministic stopping index for every outcome', () => {
+  assert.equal(wheelTargetDegrees('green'), 1_020);
+  assert.equal(wheelTargetDegrees('red'), 960);
+  assert.equal(wheelTargetDegrees('black'), 840);
 });

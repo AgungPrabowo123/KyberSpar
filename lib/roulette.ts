@@ -11,6 +11,7 @@ export interface PendingBet {
 }
 
 export interface RoundRecord extends PendingBet {
+  timestamp: string;
   outcome: BetColor;
   won: boolean;
   multiplier: number;
@@ -62,6 +63,12 @@ export function readStake(stakeText: string, bankroll: number): number | string 
   return stake;
 }
 
+export function wheelTargetDegrees(color: BetColor): number {
+  // Initial segment centres are 60° (green), 180° (red) and 300° (black).
+  // Three full turns, with the chosen segment ending at the top marker.
+  return ({ green: 1_020, red: 960, black: 840 })[color];
+}
+
 export function chooseStake(bankroll: number, stakeText: string, candidate: number): GameState['stakeText'] {
   return String(Math.max(0, Math.min(bankroll, candidate)));
 }
@@ -86,7 +93,7 @@ export function startRound(state: GameState): GameState {
   };
 }
 
-export function finishRound(state: GameState, roundId: number, outcome: BetColor): GameState {
+export function finishRound(state: GameState, roundId: number, outcome: BetColor, timestamp = new Date().toISOString()): GameState {
   const bet = state.pending;
   if (state.phase !== 'spinning' || bet === null || bet.id !== roundId) {
     return state;
@@ -97,6 +104,7 @@ export function finishRound(state: GameState, roundId: number, outcome: BetColor
   const bankrollAfter = state.bankroll + returned;
   const round: RoundRecord = {
     ...bet,
+    timestamp,
     outcome,
     won,
     multiplier,
@@ -113,6 +121,30 @@ export function finishRound(state: GameState, roundId: number, outcome: BetColor
     history: [round, ...state.history],
     nextRoundId: state.nextRoundId + 1,
   };
+}
+
+export interface BatchResult {
+  state: GameState;
+  requested: number;
+  completed: number;
+  stoppedEarly: boolean;
+}
+
+export function simulateRounds(initial: GameState, requested: number, source: () => BetColor): BatchResult {
+  if (!Number.isSafeInteger(requested) || requested < 1 || requested > 1_000) {
+    throw new RangeError('Batch size must be a whole number from 1 to 1,000.');
+  }
+  let state = initial;
+  let completed = 0;
+  for (; completed < requested; completed += 1) {
+    const started = startRound(state);
+    if (started.error !== null || started.pending === null) {
+      if (completed === 0) throw new Error(started.error ?? 'The batch could not start.');
+      break;
+    }
+    state = finishRound(started, started.pending.id, source());
+  }
+  return { state, requested, completed, stoppedEarly: completed < requested };
 }
 
 export function drawOutcome(randomValue: number): BetColor {

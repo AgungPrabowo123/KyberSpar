@@ -1,4 +1,4 @@
-# KyberSpar
+# KyberSpar by AGUNG PRABOWO
 
 A small, accessible point-play roulette practice app for **Code Dev**.
 
@@ -12,7 +12,7 @@ A small, accessible point-play roulette practice app for **Code Dev**.
 - A spin deducts the stake once, disables input while pending, and records its outcome once.
 - Use **Reset practice** to return to 1,000 points and clear the local session history.
 
-Colors use simplified three-outcome practice rules, not real casino odds or real-money logic. The history lives in React memory only and disappears on reload.
+Colors use simplified three-outcome practice rules, not real casino odds or real-money logic. A validated session ledger is stored locally in the browser when storage is available; no server-side account or database is involved.
 
 ## Local development
 
@@ -23,12 +23,27 @@ npm ci
 npm run typecheck
 npm test
 npm run build
+npx playwright install chromium
+npm run test:e2e
+npm audit
 npm run dev
 ```
 
+## Practice features
+
+- Whole-point stake validation, +10/+50, half, double, max, repeat-last-bet, and desktop shortcuts `R`, `B`, `G`, and `Space`.
+- A CSS/SVG rail that stops at the actual result, optional Web Audio tones (muted by default), and no external audio file.
+- Immutable 10×/25× batch simulation that stops before an overdraft; every round is charged and recorded once.
+- Native balance sparkline, win rate, peak balance, win/loss streaks, and actual outcome percentages versus the three equal theoretical buckets.
+- CSV export with timestamps, formula-injection protection, and balance-after values.
+- Bahasa Indonesia / English toggle, dark / light theme, optional tones, and guarded `localStorage` persistence for preferences and the validated game ledger.
+- Creator profile and clipboard result sharing. **Created by [AGUNG PRABOWO](https://github.com/AgungPrabowo123).**
+
+Local storage can fail gracefully: in that case, the current in-memory session remains usable but is retained only until reload. The game has no SSR-dependent read from `localStorage`; restoration occurs after hydration, including safe completion of one pending bet. Reset replaces the validated ledger with 1,000 points and clears its derived statistics and chart.
+
 ## Amplify Gen 3
 
-The checked-in `amplify.jsonc` defines a Next.js deployment using the official adapter. The app uses environment **preview**, with `main` for production only after separate human approval.
+The checked-in `amplify.jsonc` defines a Next.js deployment using the official adapter. Environment **preview** is reserved for internal, OIDC-protected testing; **production** is only released publicly after the owner explicitly approves it. All releases use the same client-side simulation policy and client-safe practices.
 
 ```sh
 aws amplifygen3 create --name kyberspar
